@@ -1,0 +1,9 @@
+/target/
+*.pdb
+
+# Réglages, lanceurs et guide propres à ce poste
+/.vscode/
+/affichage.cmd
+/echecs.cmd
+/Ouvrir dans VS Code.cmd
+/GUIDE.local.md
