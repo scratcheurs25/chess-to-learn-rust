@@ -1,4 +1,4 @@
-use std::{io};
+use std::io;
 
 const NULL: u8 = 0b000; // empty square
 const P: u8 = 0b001; // pawn
@@ -61,8 +61,9 @@ fn draw_board(board:&ChessBoard){
                 _ => String::from("NO"),
             }
         )
-        }print!("\n")
+        }print!("{}\n",y + 1)
     }
+    println!("abcdefgh")
 }
 
 
@@ -111,6 +112,8 @@ fn check_move(board : &mut ChessBoard,start_square:u8 , end_square:u8) -> bool{
     // board.piece_list[end_square as usize] & BC == 0b1000 if the end_square is black
     // board.piece_list[end_square as usize] & BC != 0b1000 if the end_square is white
     // board.piece_list[end_square as usize] == 0b1000 if the end_square is blank
+
+    if board.piece_list[start_square as usize] == 0 {return false;}
 
     // ((piece_white and turn_white) and (end_blank or end_black)) or ((piece_black and turn_black) and (end_blank,end_white))
    ((board.piece_list[start_square as usize] & BC != 0b1000 && !board.current_turn)
