@@ -104,11 +104,65 @@ fn case_to_index(case: Option<&str>) -> Result<u8, String> {
     let y: u8 = rank as u8 - '1' as u8; // transform '5' into u8(5)
     Ok(x + (8 * y))
 }
+
+fn pawn_move(board:&mut ChessBoard,index:usize) -> Vec<(u8,u8)>{
+        let mut legal = vec![(255,255)];
+        if board.piece_list[index] & BC == 0b1000{
+
+            if board.piece_list[index - 9] & BC != 0b1000{//there is a white piece in diagonal bottom left
+                if index % 8 != 0{// a piece on the left can not a capute a piece to his left , beacause else it owerflow to a piece of the right
+                      legal.append(&mut vec![(index as u8 ,index as u8 - 9)])
+                }
+            }
+            if board.piece_list[index - 7] & BC != 0b1000{
+                if index % 8 != 7{
+                      legal.append(&mut vec![(index as u8 ,index as u8 - 7)])
+                }
+            }
+            if index > 47 && index < 56{ // first row for black
+                legal.append(&mut vec![(index as u8 ,index as u8 - 8)]);
+                if board.piece_list[index - 16] == NULL{
+                    legal.append(&mut vec![(index as u8, index as u8 - 16)]);
+                }
+            }else {
+                if board.piece_list[index - 8] == NULL{
+                    legal.append(&mut vec![(index as u8 ,index as u8 - 8)])
+                }
+            }
+        }else{
+
+            if board.piece_list[index + 7] & BC == 0b1000{
+                if index % 8 != 0{// a piece on the left can not a capute a piece to his left , beacause else it owerflow to a piece of the right
+                      legal.append(&mut vec![(index as u8 ,index as u8 + 7)]);
+                }
+            }
+            if board.piece_list[index + 9] & BC == 0b1000{
+                if index % 8 != 7{
+                      legal.append(&mut vec![(index as u8 ,index as u8 + 9)])
+                }
+            }
+
+             if index > 7 && index < 16{ // first row for whitz
+                legal.append(&mut vec![(index as u8 ,index as u8 + 8)]);
+
+                if board.piece_list[index + 16] == NULL{
+                        legal.append(&mut vec![(index as u8, index as u8 + 16)]);
+                }
+            }else {
+                if board.piece_list[index + 8] == NULL{
+                    legal.append(&mut vec![(index as u8 ,index as u8 + 8)])
+                }
+            }
+        }
+        legal
+}
+
 fn get_all_legal_move(board : &mut ChessBoard) -> Vec<(u8,u8)>{
-    let mut legal = vec![(0,0)];
-    for (i,piece) in board.piece_list.iter().enumerate(){
+    let mut legal = vec![(255,255)];
+    for i in 0..board.piece_list.len(){
+        let piece = board.piece_list[i];
         match piece & 0b111{
-            P => legal.append(&mut vec![(i as u8,i as u8 + 8)]),
+            P => legal.append(&mut pawn_move(board, i)),
             _ => for x in 0..63{ // default case
                     legal.append(&mut vec![(i as u8 ,x as u8)]);
                 }
