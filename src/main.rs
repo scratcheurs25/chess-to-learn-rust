@@ -157,12 +157,62 @@ fn pawn_move(board:&mut ChessBoard,index:usize) -> Vec<(u8,u8)>{
         legal
 }
 
+fn knight_move(index: usize) -> Vec<(u8,u8)>{
+    let mut legal = vec![(255,255)];
+    /*
+          M A
+         G   B
+           N
+         F   C
+          E D
+*/
+    if index < 48{ // the knight can't move up if it is on the two last row
+        if index % 8 != 7{
+            legal.append(&mut vec![(index as u8, index as u8 + 17)]); //knight A move
+        }
+        if index % 8 != 0{
+            legal.append(&mut vec![(index as u8, index as u8 + 15)]); //knight M move
+        }
+    }
+    if index > 15{ // the knight can't move down if it is on the two first row
+        if index % 8 != 7{
+            legal.append(&mut vec![(index as u8, index as u8 - 15 )]); //knight D move
+        }
+        if index % 8 != 0{
+            legal.append(&mut vec![(index as u8, index as u8  - 17 )]); //knight M move
+        }
+    }
+
+    if index < 56{ // the knight can't move up if it is on the last row
+        if index % 8 < 6{
+            legal.append(&mut vec![(index as u8, index as u8 + 10 )]); //knight B move
+        }
+        if index % 8 > 1{
+            legal.append(&mut vec![(index as u8, index as u8  + 6 )]); //knight G move
+        }
+    }
+
+
+    if index > 7{ // the knight can't move down if it is on the first row
+        if index % 8 < 6{
+            legal.append(&mut vec![(index as u8, index as u8  - 6 )]); //knight C move
+        }
+        if index % 8 > 1{
+            legal.append(&mut vec![(index as u8, index as u8  - 10 )]); //knight F move
+        }
+    }
+
+    legal
+
+}
+
 fn get_all_legal_move(board : &mut ChessBoard) -> Vec<(u8,u8)>{
     let mut legal = vec![(255,255)];
     for i in 0..board.piece_list.len(){
         let piece = board.piece_list[i];
         match piece & 0b111{
             P => legal.append(&mut pawn_move(board, i)),
+            KN => legal.append(&mut knight_move(i)),
             _ => for x in 0..63{ // default case
                     legal.append(&mut vec![(i as u8 ,x as u8)]);
                 }
