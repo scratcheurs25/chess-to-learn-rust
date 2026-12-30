@@ -104,7 +104,18 @@ fn case_to_index(case: Option<&str>) -> Result<u8, String> {
     let y: u8 = rank as u8 - '1' as u8; // transform '5' into u8(5)
     Ok(x + (8 * y))
 }
-
+fn get_all_legal_move(board : &mut ChessBoard) -> Vec<(u8,u8)>{
+    let mut legal = vec![(0,0)];
+    for (i,piece) in board.piece_list.iter().enumerate(){
+        match piece & 0b111{
+            P => legal.append(&mut vec![(i as u8,i as u8 + 8)]),
+            _ => for x in 0..63{ // default case
+                    legal.append(&mut vec![(i as u8 ,x as u8)]);
+                }
+        }
+    }
+    legal
+}
 fn check_move(board : &mut ChessBoard,start_square:u8 , end_square:u8) -> bool{
     // board.piece_list[start_square as usize] & BC != 0b1000 if the piece is white
     // board.piece_list[start_square as usize] & BC == 0b1000 if the piece is black
@@ -122,15 +133,17 @@ fn check_move(board : &mut ChessBoard,start_square:u8 , end_square:u8) -> bool{
     && ((board.piece_list[end_square as usize] == 0) || board.piece_list[end_square as usize] & BC != 0b1000))
 }
 
-fn move_piece(board : &mut ChessBoard,start_square:u8 , end_square:u8){
-    if check_move(board, start_square, end_square){
+fn move_piece(board : &mut ChessBoard,start_square:u8 , end_square:u8) -> Result<String , String>{
+    if check_move(board, start_square, end_square) && get_all_legal_move(board).iter().any(|&m| m == (start_square , end_square)){
         let index = start_square as usize;
         let in_square = board.piece_list[index];
         board.piece_list[index] = NULL;
         let index = end_square as usize;
         board.piece_list[index] = in_square;
-        board.current_turn = !board.current_turn
+        board.current_turn = !board.current_turn;
+        return Ok(String::from("legal move"));
     }
+    Err(String::from("none legal move"))
 }
 fn main(){
     let mut my_chess_board = ChessBoard{
@@ -169,8 +182,14 @@ fn main(){
                 }
             };
 
-            move_piece(&mut my_chess_board, start_case, end_case);
-            break;
+            let is_legal:Result<String, String>  = move_piece(&mut my_chess_board, start_case, end_case);
+            match is_legal{
+                Ok(_) => break,
+                Err(error) => {
+                    println!("{}", error);
+                    continue;
+                }
+            };
         }
     }
 }
